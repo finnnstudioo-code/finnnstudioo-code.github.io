@@ -458,3 +458,7 @@ html.is-unlocked .app { display: block; }
   .bar-links .pill { padding: 6px 8px; font-size: 12px; gap: 4px; }
   .bar-links .tg-ico { width: 12px; height: 12px; }
 }
+
+/* Featured card (pinned first) */
+.card-featured { border-color: var(--ink); }
+.card-featured .card-top .pick { font-weight: 600; }
