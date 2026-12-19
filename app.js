@@ -244,7 +244,7 @@
     directoryBuilt = false;
     if (!t) {
       document.title = "Tool not found — Finnn Studio";
-      main.innerHTML = '<div class="detail-bar"><span class="crumb">Finnn Studio</span><a class="btn btn-quiet btn-sm" href="#">Back to directory</a></div>' +
+      main.innerHTML = '<div class="detail-bar"><nav class="crumb" aria-label="Breadcrumb"><a href="#">Directory</a></nav><a class="btn btn-quiet btn-sm" href="#">Back to directory</a></div>' +
         '<div class="empty" style="margin-top:32px"><p>This tool is not in the directory.</p></div>';
       return;
     }
@@ -255,7 +255,7 @@
 
     main.innerHTML =
       '<div class="detail-bar">' +
-        '<a class="brand" href="#"><img src="assets/finn-portrait.jpg" alt="" width="28" height="28"><span>Finnn Studio</span></a>' +
+        '<nav class="crumb" aria-label="Breadcrumb"><a href="#">Directory</a><span aria-hidden="true">/</span><span class="crumb-current">' + esc(t.name) + '</span></nav>' +
         '<a class="btn btn-quiet btn-sm" href="#">← Back to directory</a>' +
       '</div>' +
       '<header class="detail-head fade-in">' +
