@@ -462,3 +462,16 @@ html.is-unlocked .app { display: block; }
 /* Featured card (pinned first) */
 .card-featured { border-color: var(--ink); }
 .card-featured .card-top .pick { font-weight: 600; }
+
+/* Gate status line */
+.gate-status {
+  margin-top: 20px;
+  padding: 14px 18px;
+  border: 1px solid var(--ink);
+  background: var(--paper-2);
+  color: var(--ink);
+  font-size: 14px;
+  line-height: 1.5;
+}
+.gate-status[hidden] { display: none; }
+.gate-status + .gate-tg { margin-top: 18px; }

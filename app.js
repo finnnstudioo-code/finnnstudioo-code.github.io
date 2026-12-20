@@ -7,7 +7,7 @@
   var VIEWS = ["All tools", "Finn’s picks", "Saved"];
   var PROFILE = "https://x.com/FinnnonX";
   var FOLLOW = "https://x.com/intent/follow?screen_name=FinnnonX";
-  var UNLOCK_KEY = "finnn_unlocked";
+  try { localStorage.removeItem("finnn_unlocked"); } catch (e) {}
   var SAVE_KEY = "finnn_saved";
 
   function $(id) { return document.getElementById(id); }
@@ -24,30 +24,82 @@
 
   var state = { query: "", category: "All", price: "All", view: "All tools" };
 
-  /* ---------------- Gate ---------------- */
+  /* ---------------- Gate (required on every visit / reload) ---------------- */
   var gate = $("gate"), app = $("app"), followBtn = $("follow-btn"), unlockBtn = $("unlock-btn"), unlockNote = $("unlock-note");
-  var followClicked = false;
+  var gateStatus = $("gate-status");
+  var unlocked = false; // in-memory only: never remembered across loads
+  var followClicked = false, followAt = 0, leftTab = false, returned = false, fallbackDone = false;
 
-  function isUnlocked() { return document.documentElement.classList.contains("is-unlocked"); }
+  function isUnlocked() { return unlocked; }
 
-  followBtn.addEventListener("click", function () {
-    if (followClicked) return;
-    followClicked = true;
-    unlockNote.textContent = "Opening X… the directory unlocks in a moment.";
-    setTimeout(function () {
+  function setStatus(text) {
+    if (!gateStatus) return;
+    gateStatus.textContent = text || "";
+    gateStatus.hidden = !text;
+  }
+
+  function lock() {
+    unlocked = false;
+    document.documentElement.classList.remove("is-unlocked");
+    $("main").innerHTML = "";
+    followClicked = false; followAt = 0; leftTab = false; returned = false; fallbackDone = false;
+    unlockBtn.disabled = true;
+    unlockBtn.classList.add("btn-muted");
+    unlockBtn.classList.remove("is-ready");
+    unlockNote.textContent = "This button turns on after you open the Follow link in Step 1.";
+    setStatus("");
+  }
+
+  function checkReady() {
+    if (!followClicked || !unlockBtn.disabled) return;
+    var elapsed = Date.now() - followAt;
+    var cameBack = leftTab && returned;
+    if ((elapsed >= 4000 && cameBack) || (elapsed >= 8000 && fallbackDone)) {
       unlockBtn.disabled = false;
       unlockBtn.classList.remove("btn-muted");
       unlockBtn.classList.add("is-ready");
       unlockNote.textContent = "Thank you. The directory is ready to open.";
-    }, 2000);
+      setStatus("Thank you. Tap “I’ve followed — Open Directory” to continue.");
+    } else if (cameBack && elapsed < 4000) {
+      setTimeout(checkReady, 4000 - elapsed + 20);
+    }
+  }
+
+  function markLeft() { if (followClicked) leftTab = true; }
+  function markBack() {
+    if (!followClicked) return;
+    if (leftTab) returned = true;
+    checkReady();
+  }
+  document.addEventListener("visibilitychange", function () {
+    if (document.visibilityState === "hidden") markLeft(); else markBack();
+  });
+  window.addEventListener("blur", markLeft);
+  window.addEventListener("focus", markBack);
+  window.addEventListener("pagehide", markLeft);
+  window.addEventListener("pageshow", function (e) {
+    // Restored from the back/forward cache: lock again so every entry goes through the gate.
+    if (e.persisted) { lock(); window.scrollTo(0, 0); }
+    else markBack();
+  });
+
+  followBtn.addEventListener("click", function () {
+    if (followClicked) return;
+    followClicked = true;
+    followAt = Date.now();
+    unlockNote.textContent = "Waiting for you to follow @FinnnonX on X.";
+    setStatus("Waiting for follow — follow @FinnnonX on X, then return here.");
+    setTimeout(checkReady, 4050);
+    setTimeout(function () { fallbackDone = true; checkReady(); }, 8050);
   });
 
   unlockBtn.addEventListener("click", function () {
     if (unlockBtn.disabled) return;
-    lsSet(UNLOCK_KEY, "1");
+    unlocked = true;
     document.documentElement.classList.add("is-unlocked");
     app.classList.add("fade-in");
-    render();
+    setStatus("");
+    render(); // routes to the current hash (e.g. #tool/...) or the directory
     window.scrollTo(0, 0);
     var m = $("main"); if (m) m.focus({ preventScroll: true });
   });
