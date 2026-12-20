@@ -25,7 +25,7 @@
   var state = { query: "", category: "All", price: "All", view: "All tools" };
 
   /* ---------------- Gate (required on every visit / reload) ---------------- */
-  var gate = $("gate"), app = $("app"), followBtn = $("follow-btn"), unlockBtn = $("unlock-btn"), unlockNote = $("unlock-note");
+  var gate = $("gate"), app = $("app"), followBtn = $("follow-btn"), unlockBtn = $("unlock-btn");
   var gateStatus = $("gate-status");
   var unlocked = false; // in-memory only: never remembered across loads
   var followClicked = false, followAt = 0, leftTab = false, returned = false, fallbackDone = false;
@@ -33,7 +33,7 @@
   function isUnlocked() { return unlocked; }
 
   function setStatus(text) {
-    if (!gateStatus) return;
+    
     gateStatus.textContent = text || "";
     gateStatus.hidden = !text;
   }
@@ -46,7 +46,6 @@
     unlockBtn.disabled = true;
     unlockBtn.classList.add("btn-muted");
     unlockBtn.classList.remove("is-ready");
-    unlockNote.textContent = "This button turns on after you open the Follow link in Step 1.";
     setStatus("");
   }
 
@@ -58,7 +57,6 @@
       unlockBtn.disabled = false;
       unlockBtn.classList.remove("btn-muted");
       unlockBtn.classList.add("is-ready");
-      unlockNote.textContent = "Thank you. The directory is ready to open.";
       setStatus("Thank you. Tap “I’ve followed — Open Directory” to continue.");
     } else if (cameBack && elapsed < 4000) {
       setTimeout(checkReady, 4000 - elapsed + 20);
@@ -87,7 +85,6 @@
     if (followClicked) return;
     followClicked = true;
     followAt = Date.now();
-    unlockNote.textContent = "Waiting for you to follow @FinnnonX on X.";
     setStatus("Waiting for follow — follow @FinnnonX on X, then return here.");
     setTimeout(checkReady, 4050);
     setTimeout(function () { fallbackDone = true; checkReady(); }, 8050);
